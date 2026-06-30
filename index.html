@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SpotiFlow - A modern, fast, and free Spotify song downloader. Paste your Spotify link and get high-quality audio downloads with album cover art and metadata instantly.">
+    <meta name="keywords" content="spotify downloader, spotify to mp3, download spotify songs, spotify music downloader, online spotify downloader">
+    <meta name="author" content="SpotiFlow">
+    <title>SpotiFlow - Modern Spotify Song Downloader</title>
+    
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Favicon placeholder (Uses SVG for styling and scaling) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎵</text></svg>">
+</head>
+<body>
+
+    <!-- Ambient Glowing Backgrounds -->
+    <div class="glow-wrapper" aria-hidden="true">
+        <div class="glow-circle glow-1"></div>
+        <div class="glow-circle glow-2"></div>
+        <div class="glow-circle glow-3"></div>
+    </div>
+
+    <!-- Main Application Container -->
+    <main class="app-container">
+        
+        <!-- Header -->
+        <header class="header">
+            <div class="logo-wrapper">
+                <!-- Spotify Downloader Brand Icon -->
+                <svg class="logo-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="12" r="10" fill="#1DB954"/>
+                    <path d="M16.5 8.5C14.2 7.1 10.3 7 8 7.7C7.6 7.8 7.3 7.6 7.2 7.2C7.1 6.8 7.3 6.5 7.7 6.4C10.4 5.6 14.7 5.7 17.3 7.3C17.6 7.5 17.7 7.9 17.5 8.2C17.3 8.6 16.9 8.7 16.5 8.5Z" fill="black"/>
+                    <path d="M15.5 10.7C13.6 9.5 10.4 9.1 8.2 9.8C7.8 9.9 7.4 9.7 7.3 9.3C7.2 8.9 7.4 8.5 7.8 8.4C10.4 7.6 13.9 8.1 16.1 9.4C16.4 9.6 16.5 10 16.3 10.4C16.1 10.6 15.8 10.8 15.5 10.7Z" fill="black"/>
+                    <path d="M14.5 12.7C13 11.8 10.8 11.5 8.2 12.3C7.9 12.4 7.6 12.2 7.5 11.9C7.4 11.6 7.6 11.3 7.9 11.2C10.8 10.3 13.2 10.7 14.9 11.7C15.2 11.9 15.3 12.3 15.1 12.5C14.9 12.8 14.7 12.9 14.5 12.7Z" fill="black"/>
+                </svg>
+                <h1>SpotiFlow</h1>
+            </div>
+            <p class="tagline">Convert and download high-quality Spotify tracks instantly</p>
+        </header>
+
+        <!-- API Key Missing Notification Banner -->
+        <section id="apiWarning" class="api-warning" aria-live="polite">
+            <strong>⚠️ Configuration Required!</strong>
+            Please configure your RapidAPI key inside <code>config.js</code> to enable track downloading. Current value is set to placeholder.
+        </section>
+
+        <!-- Input Box and Action Form -->
+        <section class="downloader-form">
+            <div class="input-section">
+                <label for="spotifyUrl" class="sr-only" style="display:none;">Spotify Song URL</label>
+                <div class="input-wrapper">
+                    <!-- Music symbol inside input -->
+                    <span class="input-icon" id="input-status-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+                    </span>
+                    <input 
+                        type="url" 
+                        id="spotifyUrl" 
+                        class="url-input" 
+                        placeholder="Paste Spotify song link here (e.g. https://open.spotify.com/track/...)" 
+                        autocomplete="off"
+                        spellcheck="false"
+                        required
+                    />
+                    <div class="action-buttons-inline">
+                        <button type="button" id="pasteBtn" class="inline-btn" title="Paste link from clipboard">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                            Paste
+                        </button>
+                        <button type="button" id="clearBtn" class="inline-btn" title="Clear input field" style="display: none;">
+                            Clear
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <button type="button" id="downloadBtn" class="submit-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                Download Song
+            </button>
+        </section>
+
+        <!-- Loading State -->
+        <section id="loader" class="loader-container" aria-live="polite">
+            <div class="vinyl-spinner">
+                <div class="vinyl-record">
+                    <div class="vinyl-label">
+                        <div class="vinyl-center-hole"></div>
+                    </div>
+                </div>
+                <div class="tonearm"></div>
+            </div>
+            
+            <div class="sound-waves">
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+                <div class="wave-bar"></div>
+            </div>
+            
+            <p class="loader-text" id="loaderText">Fetching track information from Spotify...</p>
+        </section>
+
+        <!-- Song Downloader Results Container -->
+        <section id="resultCard" class="result-card" aria-live="polite">
+            <div class="song-info-layout">
+                <!-- Cover Image -->
+                <div class="album-cover-container">
+                    <img id="albumCover" src="" alt="Album Cover Art" class="album-cover">
+                </div>
+                
+                <!-- Track Details -->
+                <div class="song-details">
+                    <div class="song-title-wrapper">
+                        <h2 id="songTitle" class="song-title">Song Title</h2>
+                    </div>
+                    <p id="songArtist" class="song-artist">Artist Name</p>
+                    
+                    <!-- Meta Badges -->
+                    <div class="metadata-row">
+                        <span class="song-meta-pill">
+                            <!-- Clock Icon -->
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18c-4.4 0-8-3.6-8-8s3.6-8 8-8 8 3.6 8 8-3.6 8-8 8zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z"/></svg>
+                            <span id="songDuration">0:00</span>
+                        </span>
+                        <span class="song-meta-pill">
+                            <!-- Source Tag -->
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-4 6h-4v2h4v2h-4v2h4v2H9V7h6v2z"/></svg>
+                            <span id="songSource">Spotify API</span>
+                        </span>
+                    </div>
+
+                    <!-- Audio Preview Player (If available) -->
+                    <div id="previewPlayerSection" class="preview-player-container" style="display: none;">
+                        <p class="preview-title">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                            Preview Clip
+                        </p>
+                        <audio id="audioPreview" controls class="custom-audio-player" src=""></audio>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Download Link Action Buttons -->
+            <div class="download-action-wrapper">
+                <a id="downloadLinkBtn" href="#" target="_blank" download class="action-btn dl-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    Download MP3 (High Quality)
+                </a>
+                <button id="resetBtn" class="action-btn reset-btn">
+                    Convert Another Song
+                </button>
+            </div>
+        </section>
+
+        <!-- Information and Instructions Grid -->
+        <section class="features-section">
+            <h3 class="features-title">Why Use SpotiFlow Downloader?</h3>
+            <div class="features-grid">
+                
+                <article class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
+                    </div>
+                    <h4 class="feature-h">320kbps Audio Quality</h4>
+                    <p class="feature-p">Download your favourite Spotify tracks in pristine high-quality MP3 format.</p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                    </div>
+                    <h4 class="feature-h">Instant Direct Fetch</h4>
+                    <p class="feature-p">No queue lines, no registration, and no redirects. Get direct download links immediately.</p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+                    </div>
+                    <h4 class="feature-h">Full Metadata Saved</h4>
+                    <p class="feature-p">All audio files include title, artists, duration, and original HD album cover artwork embedded.</p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    </div>
+                    <h4 class="feature-h">Safe & Secure Process</h4>
+                    <p class="feature-p">Conversions are run entirely in the cloud. Your browser handles direct file downloads safely.</p>
+                </article>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 SpotiFlow. Designed with ❤️ for music lovers.</p>
+        <p style="margin-top: 4px; font-size: 11px;">This web tool is for educational purposes only. All Spotify assets belong to Spotify AB.</p>
+    </footer>
+
+    <!-- Toast Notifications Area -->
+    <div id="toastContainer" class="toast-container" aria-live="assertive"></div>
+
+    <!-- Scripts Integration -->
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
